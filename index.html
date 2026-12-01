@@ -410,7 +410,7 @@
       <p class="note">謝謝您的回覆！開課資訊會再通知您。</p>
       <div class="actions">
         <button class="button secondary" type="button" data-back>上一步</button>
-        <button class="button primary" type="button" id="share">分享給同學</button>
+        <button class="button primary" type="button" id="share">複製問卷連結</button>
         <button class="button secondary" type="button" id="restart">再填一次</button>
       </div>
       <p class="status" id="share-status" role="status"></p>
@@ -779,20 +779,12 @@
     });
 
     document.querySelector("#share").addEventListener("click", async () => {
-      const url = window.location.href;
+      const url = window.location.origin + window.location.pathname;
       shareStatus.textContent = "";
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: document.title, url });
-          return;
-        } catch (error) {
-          if (error.name === "AbortError") return;
-        }
-      }
 
       try {
         await navigator.clipboard.writeText(url);
-        shareStatus.textContent = "已複製連結";
+        shareStatus.textContent = "已複製問卷連結，可以貼到 LINE 群組。";
       } catch {
         const active = document.activeElement;
         const temporary = document.createElement("textarea");
@@ -811,7 +803,7 @@
           temporary.remove();
           active?.focus();
         }
-        shareStatus.textContent = copied ? "已複製連結" : "請從網址列複製問卷連結。";
+        shareStatus.textContent = copied ? "已複製問卷連結，可以貼到 LINE 群組。" : "請從網址列複製問卷連結。";
       }
     });
 
