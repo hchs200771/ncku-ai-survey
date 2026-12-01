@@ -1,7 +1,7 @@
 const RESPONSE_SHEET = "回覆";
 const HEADERS = [
   "時間", "稱呼", "系級", "AI 程度", "最想交給 AI 的事",
-  "想帶走的成果", "電腦", "Claude 方案", "LINE", "Email",
+  "想帶走的成果", "電腦", "Claude 方案", "Email",
   "要通知", "建議方案", "裝置"
 ];
 
@@ -22,7 +22,7 @@ function doPost(e) {
 
     responseSheet_().appendRow([
       new Date(), data.name, data.dept, data.level, data.weeklyTask,
-      outcomes, data.os, data.plan, data.line, data.email,
+      outcomes, data.os, data.plan, data.email,
       data.notify === true, data.suggestedPlan, data.userAgent
     ].map(value => typeof value === "string" ? sheetText_(value) : value ?? ""));
     SpreadsheetApp.flush();

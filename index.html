@@ -381,9 +381,6 @@
       <section class="screen" data-screen="6" aria-labelledby="contact-title" hidden>
         <h2 id="contact-title" tabindex="-1">想收到開課通知嗎？<span class="optional">（選填）</span></h2>
         <div class="fields">
-          <label class="field">LINE ID
-            <input name="line" type="text" autocapitalize="none" maxlength="500">
-          </label>
           <label class="field">Email
             <input name="email" type="email" autocomplete="email" aria-describedby="email-error" maxlength="500">
           </label>
@@ -726,7 +723,6 @@
         outcomes: data.getAll("outcomes"),
         os: value("os"),
         plan: value("plan"),
-        line: value("line"),
         email: value("email"),
         notify: data.has("notify"),
         suggestedPlan: plan[1],
