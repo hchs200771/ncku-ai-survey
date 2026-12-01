@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFF8EE">
+  <title>成大校友會｜AI 課程興趣問卷</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='26' height='20' rx='8' fill='%231b2240'/%3E%3Cpath d='M16 10V5' stroke='%231b2240' stroke-width='2'/%3E%3Ccircle cx='16' cy='4' r='3' fill='%23ffd84d'/%3E%3Cellipse cx='11' cy='17' rx='2' ry='3' fill='%2372e6fb'/%3E%3Cellipse cx='21' cy='17' rx='2' ry='3' fill='%2372e6fb'/%3E%3Cpath d='M13 22q3 4 6 0' stroke='%23fffefa' fill='none'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #fff8ee;
+      --navy: #1b2240;
+      --blue: #2f6bff;
+      --button-blue: #2457db;
+      --yellow: #ffd84d;
+      --green: #22a36b;
+      --orange: #f07a1f;
+      --muted: #565971;
+      --line: #dfd9d2;
+      --white: #fffefa;
+      font-family: "PingFang TC","Noto Sans TC","Heiti TC",sans-serif;
+      font-size: 112.5%;
+      line-height: 1.6;
+      color: var(--navy);
+      background: var(--cream);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 3px solid var(--button-blue); outline-offset: 4px; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3, legend { line-height: 1.28; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(2.1rem, 8vw, 3.05rem); letter-spacing: -.055em; }
+    h2 { font-size: clamp(1.65rem, 6vw, 2.25rem); letter-spacing: -.035em; }
+    svg { display: block; }
+
+    .sr-only, .choice input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 560px;
+      margin-inline: auto;
+      padding: 22px 16px 40px;
+    }
+
+    .progress {
+      display: grid;
+      gap: 7px;
+      margin-block-end: 15px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .track { height: 5px; background: #e9e0d6; border-radius: 8px; overflow: hidden; }
+    .track span {
+      display: block;
+      width: var(--progress, 0%);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--blue);
+      transition: width .28s ease;
+    }
+
+    .robot-dock {
+      display: flex;
+      justify-content: flex-end;
+      height: 82px;
+      margin-block-end: -37px;
+      pointer-events: none;
+    }
+
+    .robot { width: 98px; height: 81px; overflow: visible; }
+    .robot.react { animation: bounce .46s ease both; transform-origin: 65% 90%; }
+    @keyframes bounce {
+      35% { transform: translateY(-9px) rotate(-9deg); }
+      70% { transform: translateY(1px) rotate(4deg); }
+    }
+
+    .screen { animation: enter .32s ease both; }
+    .screen.reverse { animation-name: enter-back; }
+    @keyframes enter { from { opacity: 0; transform: translateX(12px); } }
+    @keyframes enter-back { from { opacity: 0; transform: translateX(-12px); } }
+    .screen > h2 { margin: 0 92px 24px 0; min-height: 54px; }
+    .screen > h2:focus, .lead h1:focus { outline: none; }
+
+    .lead {
+      background: var(--white);
+      border: 1px solid #e9dfd0;
+      border-radius: 28px;
+      padding: 44px clamp(19px, 5vw, 32px) 28px;
+      box-shadow: 0 7px 0 #f1e5d8;
+    }
+
+    .lead h1 { max-width: 9em; }
+    .lead h1 span {
+      background: linear-gradient(transparent 63%, var(--yellow) 63%, var(--yellow) 96%, transparent 96%);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .lead p { margin-top: 20px; }
+    .lead .credit { color: var(--muted); padding-top: 16px; border-top: 1px solid var(--line); }
+    .lead .credit span { display: inline-block; }
+
+    .fields, .choices { display: grid; gap: 11px; }
+    .fields { gap: 17px; }
+    .field { display: grid; gap: 5px; font-weight: 650; }
+    .field input, textarea {
+      width: 100%;
+      min-height: 54px;
+      border: 1px solid #aaa4a1;
+      border-radius: 13px;
+      padding: 11px 14px;
+      background: var(--white);
+      font-weight: 400;
+    }
+    input::placeholder, textarea::placeholder { color: #686b7e; opacity: 1; }
+    textarea { min-height: 132px; resize: vertical; }
+    .optional, .note { color: var(--muted); font-weight: 400; }
+    .note { margin-block-start: 13px; }
+    #outcomes-hint { margin-block: -12px 10px; }
+    .error { color: #a22429; }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      min-height: 52px;
+      padding: 7px 12px;
+      border: 1px solid #d9c691;
+      border-radius: 28px;
+      background: #fff2cf;
+      text-align: left;
+    }
+    .chip:hover { background: #ffe8a7; }
+
+    fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+    fieldset + fieldset { margin-top: 20px; }
+    legend { padding: 0; margin-block-end: 10px; font-weight: 750; }
+    .choice { position: relative; display: block; cursor: pointer; min-width: 0; }
+    .choice-body {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) 24px;
+      align-items: center;
+      gap: 11px;
+      min-height: 60px;
+      border: 2px solid #e5ded6;
+      border-radius: 16px;
+      background: var(--white);
+      padding: 9px 10px;
+      line-height: 1.45;
+      transition: background-color .18s ease, border-color .18s ease;
+    }
+    .choice:hover .choice-body { border-color: #8ba9f9; }
+    .choice input:focus-visible + .choice-body { outline: 3px solid var(--button-blue); outline-offset: 2px; }
+    .choice input:checked + .choice-body { border-color: var(--blue); background: #edf3ff; }
+    .choice-icon {
+      width: 38px;
+      height: 38px;
+      padding: 8px;
+      border-radius: 11px;
+      background: #f0eaff;
+      color: #53429a;
+    }
+    .choice:nth-child(3n + 2) .choice-icon { background: #e2f6ed; color: #166747; }
+    .choice:nth-child(3n) .choice-icon { background: #ffecd9; color: #98490c; }
+    .choice strong, .choice small { display: block; font-size: 1rem; }
+    .choice small { margin-top: 2px; color: var(--muted); }
+    .check {
+      width: 23px;
+      height: 23px;
+      border: 1px solid #9c9cac;
+      border-radius: 50%;
+      color: white;
+      padding: 2px;
+    }
+    .check use { opacity: 0; }
+    .choice input:checked + .choice-body .check { background: var(--green); border-color: var(--green); }
+    .choice input:checked + .choice-body .check use { opacity: 1; }
+    .compact .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .compact .choice-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      height: 100%;
+      padding: 8px 3px;
+      text-align: center;
+    }
+    .compact .choice-icon { width: 30px; height: 30px; padding: 5px; }
+    .compact .check { width: 18px; height: 18px; }
+    .opt-in {
+      display: flex;
+      align-items: center;
+      min-height: 52px;
+      gap: 10px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .opt-in input { width: 23px; height: 23px; margin: 0; accent-color: var(--button-blue); }
+    .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+    .button {
+      min-height: 54px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      padding: 10px 17px;
+      font-weight: 750;
+      line-height: 1.35;
+    }
+    .primary { flex: 1 1 auto; background: var(--button-blue); color: white; }
+    .primary:hover:not(:disabled) { background: #1946bd; }
+    .primary:disabled { background: #e5e1df; color: #58566c; border-color: #dcd7d5; }
+    .secondary { background: var(--white); border-color: #a6a0a0; }
+    .secondary:hover:not(:disabled) { background: #f4eae0; }
+    .secondary:disabled { opacity: .6; }
+
+    .result-card {
+      padding: 20px clamp(14px, 4vw, 24px);
+      border: 1px solid #efd7a3;
+      border-radius: 22px;
+      background: var(--white);
+      box-shadow: 0 5px 0 #f1e5d8;
+      overflow-wrap: anywhere;
+    }
+    .plan-name { font-size: 1.48rem; margin: 7px 0 17px; color: #244ebd; }
+    .steps { list-style: none; counter-reset: step; display: grid; gap: 10px; padding: 0; }
+    .steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 9px; }
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      align-self: start;
+      min-height: 28px;
+      border-radius: 50%;
+      background: var(--yellow);
+      font-weight: 750;
+    }
+    .saved-time { border-top: 1px solid #f4d6bb; padding-top: 12px; font-weight: 750; }
+    .status { color: #185e42; margin-top: 8px; }
+
+    @media (min-width: 560px) {
+      .shell { padding-block-start: 38px; }
+      .robot { width: 114px; height: 90px; }
+      .screen > h2 { margin-right: 100px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sr-only" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H4l1.7-4.1A8 8 0 1 1 20 11Z"/><path d="M8 11h8"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-5 3 2 5-6m-4 0h4v4"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="web" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-14 5h4m-4 3h8"/></symbol>
+    <symbol id="laptop" viewBox="0 0 24 24"><path d="M5 16V5h14v11m-16 0h18l1 3H2z"/></symbol>
+    <symbol id="windows" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01"/></symbol>
+    <symbol id="checkmark" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" stroke-width="3"/></symbol>
+  </svg>
+
+  <main class="shell">
+    <div class="progress" id="progress" hidden>
+      <span id="progress-label"></span>
+      <div class="track" role="progressbar" aria-labelledby="progress-label" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span></span></div>
+    </div>
+    <div class="robot-dock" aria-hidden="true">
+      <svg class="robot" id="robot" viewBox="0 0 116 94" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#ffd84d" d="m10 28 2.6 6.4 6.4 2.6-6.4 2.6L10 46l-2.6-6.4L1 37l6.4-2.6Z"/>
+        <path fill="#f07a1f" d="m105 11 1.8 4.2L111 17l-4.2 1.8L105 23l-1.8-4.2L99 17l4.2-1.8Z"/>
+        <g stroke="#1b2240" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path fill="#2f6bff" d="M37 82c1-10 8-16 23-16s22 6 23 16c-12 7-33 8-46 0Z"/>
+          <path fill="#72e6fb" d="M20 41c-11 2-11 19 2 21h76c13-2 13-19 2-21Z"/>
+          <path fill="none" d="M60 27V13"/>
+          <circle fill="#ffd84d" cx="60" cy="10" r="5.3"/>
+          <rect fill="#fffefa" x="20" y="24" width="80" height="51" rx="24"/>
+          <rect fill="#1b2240" x="27" y="31" width="66" height="36" rx="17"/>
+          <ellipse fill="#72e6fb" stroke="none" cx="46" cy="47" rx="6" ry="8"/>
+          <ellipse fill="#72e6fb" stroke="none" cx="74" cy="47" rx="6" ry="8"/>
+          <circle fill="white" stroke="none" cx="47.5" cy="44" r="2"/>
+          <circle fill="white" stroke="none" cx="75.5" cy="44" r="2"/>
+          <path fill="none" stroke="#fffefa" d="M55 55q5 7 10 0"/>
+          <ellipse fill="#f5a799" stroke="none" cx="37" cy="57" rx="4.5" ry="2.4"/>
+          <ellipse fill="#f5a799" stroke="none" cx="83" cy="57" rx="4.5" ry="2.4"/>
+        </g>
+      </svg>
+    </div>
+
+    <form id="survey" novalidate>
+      <section class="screen" data-screen="0" aria-labelledby="welcome-title">
+        <div class="lead">
+          <h1 id="welcome-title" tabindex="-1">不會寫程式，也能讓 <span>AI 幫你做萬事</span></h1>
+          <p>花 1 分鐘告訴講師，您最想讓 AI 幫您做什麼？課程會依大家的回答設計。</p>
+          <p class="credit"><span>成大校友會｜AI 實作課・</span><span>講師 黃冠學（物理系 100 級）</span></p>
+        </div>
+        <div class="actions"><button class="button primary" type="submit">開始</button></div>
+      </section>
+
+      <section class="screen" data-screen="1" aria-labelledby="name-title" hidden>
+        <h2 id="name-title" tabindex="-1">怎麼稱呼您？</h2>
+        <div class="fields">
+          <label class="field">稱呼
+            <input name="name" type="text" autocomplete="nickname" placeholder="例如：王大明" maxlength="500" required>
+          </label>
+          <label class="field">系級
+            <input name="dept" type="text" placeholder="例如：物理 85 級" maxlength="500" required>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="button secondary" type="button" data-back>上一步</button>
+          <button class="button primary" type="submit" disabled>下一步</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="2" aria-labelledby="level-title" hidden>
+        <h2 id="level-title" tabindex="-1">您現在用 AI 到哪一步？</h2>
+        <fieldset class="choices" id="levels" aria-labelledby="level-title"></fieldset>
+        <div class="actions">
+          <button class="button secondary" type="button" data-back>上一步</button>
+          <button class="button primary" type="submit" disabled>下一步</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="3" aria-labelledby="task-title" hidden>
+        <h2 id="task-title" tabindex="-1">您每週重複做、最想交給 AI 的一件事是什麼？</h2>
+        <textarea id="weekly-task" name="weeklyTask" aria-labelledby="task-title" aria-describedby="task-hint" placeholder="請寫下一件您每週都會做的事" required minlength="4" maxlength="500"></textarea>
+        <p class="note" id="task-hint">請至少填寫 4 個字，也可以點選下方的例子。</p>
+        <div class="examples" id="examples"></div>
+        <div class="actions">
+          <button class="button secondary" type="button" data-back>上一步</button>
+          <button class="button primary" type="submit" disabled>下一步</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="4" aria-labelledby="outcomes-title" hidden>
+        <h2 id="outcomes-title" tabindex="-1">三個成果，您最想帶走哪些？</h2>
+        <p class="note" id="outcomes-hint">可複選，至少選一個。</p>
+        <fieldset class="choices" id="outcomes" aria-labelledby="outcomes-title" aria-describedby="outcomes-hint"></fieldset>
+        <div class="actions">
+          <button class="button secondary" type="button" data-back>上一步</button>
+          <button class="button primary" type="submit" disabled>下一步</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="5" aria-labelledby="computer-title" hidden>
+        <h2 id="computer-title" tabindex="-1">上課要用的電腦</h2>
+        <fieldset class="compact">
+          <legend>電腦</legend>
+          <div class="choices" id="computers"></div>
+        </fieldset>
+        <fieldset class="compact">
+          <legend>Claude 付費方案</legend>
+          <div class="choices" id="subscriptions"></div>
+        </fieldset>
+        <p class="note">沒有也沒關係，課前會教您準備。</p>
+        <div class="actions">
+          <button class="button secondary" type="button" data-back>上一步</button>
+          <button class="button primary" type="submit" disabled>下一步</button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="6" aria-labelledby="contact-title" hidden>
+        <h2 id="contact-title" tabindex="-1">想收到開課通知嗎？<span class="optional">（選填）</span></h2>
+        <div class="fields">
+          <label class="field">LINE ID
+            <input name="line" type="text" autocapitalize="none" maxlength="500">
+          </label>
+          <label class="field">Email
+            <input name="email" type="email" autocomplete="email" aria-describedby="email-error" maxlength="500">
+          </label>
+          <p class="error" id="email-error" hidden>請輸入有效的 Email，例如 name@example.com。</p>
+        </div>
+        <label class="opt-in"><input name="notify" type="checkbox">我想收到開課通知</label>
+        <p class="note">資料只用於這次課程聯絡，不會外流。</p>
+        <div class="honeypot" aria-hidden="true">
+          <label>網站 <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="actions">
+          <button class="button secondary" type="button" data-back>上一步</button>
+          <button class="button primary" type="submit" id="send">送出</button>
+        </div>
+      </section>
+    </form>
+
+    <section class="screen" data-screen="7" aria-labelledby="result-title" hidden>
+      <h2 id="result-title" tabindex="-1">您的 AI 小幫手計畫</h2>
+      <div class="result-card">
+        <p id="greeting"></p>
+        <h3 class="plan-name" id="plan-name"></h3>
+        <p><strong>AI 會這樣幫你</strong></p>
+        <ol class="steps" id="plan-steps"></ol>
+        <p class="saved-time" id="saved-time"></p>
+      </div>
+      <p class="note">謝謝您的回覆！開課資訊會再通知您。</p>
+      <div class="actions">
+        <button class="button secondary" type="button" data-back>上一步</button>
+        <button class="button primary" type="button" id="share">分享給同學</button>
+        <button class="button secondary" type="button" id="restart">再填一次</button>
+      </div>
+      <p class="status" id="share-status" role="status"></p>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    const form = document.querySelector("#survey");
+    const screens = [...document.querySelectorAll("[data-screen]")];
+    const advanceButtons = screens.map(screen => screen.querySelector('[type="submit"]'));
+    const progress = document.querySelector("#progress");
+    const progressLabel = document.querySelector("#progress-label");
+    const progressBar = progress.querySelector('[role="progressbar"]');
+    const robot = document.querySelector("#robot");
+    const send = document.querySelector("#send");
+    const emailError = document.querySelector("#email-error");
+    const shareStatus = document.querySelector("#share-status");
+    const endpoint = window.SURVEY_CONFIG?.endpoint?.trim() || "";
+    const pendingKey = "ncku_ai_survey_pending";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const svgNamespace = "http://www.w3.org/2000/svg";
+
+    let currentScreen = 0;
+    let submitting = false;
+    let typingTimer;
+
+    const choiceGroups = [
+      ["levels", "level", "radio", [
+        ["還沒用過", "spark"],
+        ["偶爾聊天問問題", "chat"],
+        ["會上傳檔案請它整理、分析", "file"],
+        ["已經會讓 AI 幫我做事（自動化）", "clock"]
+      ]],
+      ["outcomes", "outcomes", "checkbox", [
+        ["每日股票／新聞報告", "chart", "設定排程，每天自動送到"],
+        ["生活小幫手", "mail", "幫你回信、整理會議重點"],
+        ["個人形象網站", "web", "做出可以分享的個人網頁"]
+      ]],
+      ["computers", "os", "radio", [
+        ["Mac", "laptop"], ["Windows", "windows"], ["還不確定", "question"]
+      ]],
+      ["subscriptions", "plan", "radio", [
+        ["已經有", "checkmark"], ["還沒有", "file"], ["不知道是什麼", "question"]
+      ]]
+    ];
+
+    const examples = [
+      "整理股票資料寫報告", "每天看新聞抓重點", "回 Email、LINE 訊息",
+      "整理會議紀錄", "做簡報", "記帳、整理收據"
+    ];
+
+    const plans = [
+      [/stock|股|財報|投資/i, "每日股票報告", 3, [
+        "告訴 AI 您關注的股票和指標。",
+        "AI 整理股價變化與相關消息。",
+        "每天早上把重點報告送到您手上。"
+      ]],
+      [/新聞|資訊/, "每日新聞摘要", 3, [
+        "選出您關心的新聞主題和來源。",
+        "AI 把相關新聞整理成簡短摘要。",
+        "每天在您選的時間收到摘要和原文連結。"
+      ]],
+      [/信|mail|line|回覆|訊息/i, "回信小幫手", 2, [
+        "貼上訊息，告訴 AI 您想怎麼回覆。",
+        "AI 依您的口吻擬好回覆草稿。",
+        "您確認內容後，就能送出。"
+      ]],
+      [/會議|紀錄/, "會議重點整理", 2, [
+        "把會議筆記或逐字稿交給 AI。",
+        "AI 整理討論重點、決議和待辦。",
+        "您確認後就能把摘要分享給與會者。"
+      ]],
+      [/簡報|報告/, "簡報大綱", 2, [
+        "告訴 AI 簡報主題、對象和時間。",
+        "AI 安排重點順序並草擬每頁標題。",
+        "您挑選合適的內容，再加上自己的例子。"
+      ]],
+      [/帳|收據|發票/, "記帳整理", 1, [
+        "把收據或發票的資料交給 AI。",
+        "AI 整理日期、金額和支出類別。",
+        "您核對後，就有一份方便查找的帳目。"
+      ]],
+      [null, "專屬生活小幫手", 1, [
+        "示範一次您平常怎麼做這件事。",
+        "AI 把重複的步驟整理成可沿用的流程。",
+        "下次交給 AI 先做，您只要確認結果。"
+      ]]
+    ];
+
+    function icon(id, className) {
+      const svg = document.createElementNS(svgNamespace, "svg");
+      svg.setAttribute("class", className);
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.8");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      const use = document.createElementNS(svgNamespace, "use");
+      use.setAttribute("href", "#" + id);
+      svg.append(use);
+      return svg;
+    }
+
+    function addChoices(container, name, type, choices) {
+      for (const [label, iconId, description] of choices) {
+        const card = document.createElement("label");
+        card.className = "choice";
+        const input = document.createElement("input");
+        input.type = type;
+        input.name = name;
+        input.value = label;
+        input.required = type === "radio";
+
+        const body = document.createElement("span");
+        body.className = "choice-body";
+        const text = document.createElement("span");
+        const title = document.createElement("strong");
+        title.textContent = label;
+        text.append(title);
+        if (description) {
+          const details = document.createElement("small");
+          details.textContent = description;
+          text.append(details);
+        }
+        body.append(icon(iconId, "choice-icon"), text, icon("checkmark", "check"));
+        card.append(input, body);
+        container.append(card);
+      }
+    }
+
+    for (const [id, name, type, choices] of choiceGroups) {
+      addChoices(document.getElementById(id), name, type, choices);
+    }
+
+    for (const example of examples) {
+      const chip = document.createElement("button");
+      chip.className = "chip";
+      chip.type = "button";
+      chip.textContent = example;
+      chip.addEventListener("click", () => {
+        form.elements.weeklyTask.value = example;
+        react();
+        updateValidation();
+      });
+      document.querySelector("#examples").append(chip);
+    }
+
+    function react() {
+      if (reducedMotion.matches) return;
+      robot.classList.remove("react");
+      void robot.getBoundingClientRect();
+      robot.classList.add("react");
+    }
+
+    function isValid() {
+      const fields = form.elements;
+      switch (currentScreen) {
+        case 1: return Boolean(fields.name.value.trim() && fields.dept.value.trim());
+        case 2: return Boolean(fields.level.value);
+        case 3: return Array.from(fields.weeklyTask.value.trim()).length >= 4;
+        case 4: return Boolean(form.querySelector('[name="outcomes"]:checked'));
+        case 5: return Boolean(fields.os.value && fields.plan.value);
+        case 6: return fields.email.validity.valid;
+        default: return true;
+      }
+    }
+
+    function updateValidation() {
+      const button = advanceButtons[currentScreen];
+      if (button) button.disabled = submitting || !isValid();
+      if (currentScreen === 6) {
+        emailError.hidden = isValid();
+        form.elements.email.setAttribute("aria-invalid", String(!emailError.hidden));
+      }
+    }
+
+    function showScreen(index, focus = true) {
+      const previous = currentScreen;
+      clearTimeout(typingTimer);
+      currentScreen = index;
+      screens.forEach((screen, position) => {
+        screen.hidden = position !== index;
+        const button = advanceButtons[position];
+        if (button) button.type = position === index ? "submit" : "button";
+      });
+
+      const screen = screens[index];
+      screen.classList.toggle("reverse", index < previous);
+      progress.hidden = index === 0 || index === 7;
+      if (!progress.hidden) {
+        progressLabel.textContent = "第 " + index + " / 6 題";
+        progressBar.setAttribute("aria-valuenow", index);
+        progressBar.style.setProperty("--progress", (index / 6 * 100) + "%");
+      }
+      updateValidation();
+      if (focus) {
+        screen.querySelector("h1, h2").focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function readPending() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(pendingKey));
+        if (Array.isArray(saved)) return saved;
+        if (saved && typeof saved === "object") return [saved];
+      } catch {
+        // Storage may be blocked in some in-app browsers.
+      }
+      return [];
+    }
+
+    function writePending(items) {
+      try {
+        if (items.length) {
+          localStorage.setItem(pendingKey, JSON.stringify(items.length === 1 ? items[0] : items));
+        } else {
+          localStorage.removeItem(pendingKey);
+        }
+      } catch {
+        // The result remains available when storage is blocked.
+      }
+    }
+
+    async function post(payload) {
+      if (!endpoint) throw new Error("Missing survey endpoint");
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        if (!response.ok || (await response.json()).ok !== true) {
+          throw new Error("Survey submission failed");
+        }
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function retryPending() {
+      if (!endpoint) return;
+      for (const payload of readPending()) {
+        try {
+          await post(payload);
+          writePending(readPending().filter(item => item.submittedAt !== payload.submittedAt));
+        } catch {
+          // Keep unsuccessful responses for the next page load.
+        }
+      }
+    }
+
+    function renderResult(name, plan) {
+      const [, title, hours, steps] = plan;
+      document.querySelector("#greeting").textContent = name + "，您好！";
+      document.querySelector("#plan-name").textContent = title;
+      document.querySelector("#saved-time").textContent = "預估每週省下約 " + hours + " 小時";
+      shareStatus.textContent = "";
+      const list = document.querySelector("#plan-steps");
+      list.replaceChildren();
+
+      const lines = steps.map(step => {
+        const item = document.createElement("li");
+        const accessible = document.createElement("span");
+        accessible.className = "sr-only";
+        accessible.textContent = step;
+        const visible = document.createElement("span");
+        visible.setAttribute("aria-hidden", "true");
+        item.append(accessible, visible);
+        list.append(item);
+        return [visible, Array.from(step)];
+      });
+
+      showScreen(7);
+      if (reducedMotion.matches) {
+        for (const [line, characters] of lines) line.textContent = characters.join("");
+        return;
+      }
+
+      let lineIndex = 0;
+      let characterIndex = 0;
+      function typeNext() {
+        const [line, characters] = lines[lineIndex];
+        line.textContent += characters[characterIndex++];
+        if (characterIndex === characters.length) {
+          lineIndex += 1;
+          characterIndex = 0;
+        }
+        if (lineIndex < lines.length) typingTimer = setTimeout(typeNext, characterIndex ? 18 : 90);
+      }
+      typingTimer = setTimeout(typeNext, 180);
+    }
+
+    async function submitResponse() {
+      const data = new FormData(form);
+      const value = key => String(data.get(key) ?? "").trim();
+      const weeklyTask = value("weeklyTask");
+      const plan = plans.find(([pattern]) => !pattern || pattern.test(weeklyTask));
+      const payload = {
+        name: value("name"),
+        dept: value("dept"),
+        level: value("level"),
+        weeklyTask,
+        outcomes: data.getAll("outcomes"),
+        os: value("os"),
+        plan: value("plan"),
+        line: value("line"),
+        email: value("email"),
+        notify: data.has("notify"),
+        suggestedPlan: plan[1],
+        userAgent: navigator.userAgent,
+        submittedAt: new Date().toISOString()
+      };
+
+      submitting = true;
+      send.textContent = "送出中…";
+      send.setAttribute("aria-busy", "true");
+      const back = screens[6].querySelector("[data-back]");
+      back.disabled = true;
+      updateValidation();
+
+      try {
+        if (!data.get("website")) await post(payload);
+      } catch {
+        writePending([...readPending(), payload]);
+      } finally {
+        submitting = false;
+        send.textContent = "送出";
+        send.removeAttribute("aria-busy");
+        back.disabled = false;
+      }
+      renderResult(payload.name, plan);
+    }
+
+    form.addEventListener("input", updateValidation);
+    form.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+      if (!event.target.matches('.field input[type="text"], .field input[type="email"]')) return;
+      event.preventDefault();
+      const button = advanceButtons[currentScreen];
+      if (button && !button.disabled) form.requestSubmit(button);
+    });
+    form.addEventListener("change", event => {
+      if (event.target.matches('[type="radio"], [type="checkbox"]')) react();
+      updateValidation();
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (submitting || !isValid()) return;
+      if (currentScreen === 6) void submitResponse();
+      else if (currentScreen < 6) showScreen(currentScreen + 1);
+    });
+    document.querySelectorAll("[data-back]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (!submitting) showScreen(currentScreen - 1);
+      });
+    });
+    document.querySelector("#restart").addEventListener("click", () => {
+      form.reset();
+      showScreen(0);
+    });
+
+    document.querySelector("#share").addEventListener("click", async () => {
+      const url = window.location.href;
+      shareStatus.textContent = "";
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url });
+          return;
+        } catch (error) {
+          if (error.name === "AbortError") return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(url);
+        shareStatus.textContent = "已複製連結";
+      } catch {
+        const active = document.activeElement;
+        const temporary = document.createElement("textarea");
+        temporary.className = "sr-only";
+        temporary.value = url;
+        temporary.readOnly = true;
+        document.body.append(temporary);
+        temporary.select();
+        temporary.setSelectionRange(0, url.length);
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          // Some in-app browsers deny clipboard access.
+        } finally {
+          temporary.remove();
+          active?.focus();
+        }
+        shareStatus.textContent = copied ? "已複製連結" : "請從網址列複製問卷連結。";
+      }
+    });
+
+    showScreen(0, false);
+    if (!endpoint) console.warn("問卷尚未設定送出網址。");
+    void retryPending();
+  </script>
+</body>
+</html>
